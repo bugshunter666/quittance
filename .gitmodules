@@ -1,0 +1,3 @@
+[submodule "dependencies/openzeppelin-confidential-contracts"]
+	path = dependencies/openzeppelin-confidential-contracts
+	url = https://github.com/OpenZeppelin/openzeppelin-confidential-contracts

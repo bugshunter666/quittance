@@ -1,0 +1,9 @@
+cache/
+out/
+broadcast/
+lib/
+dependencies/
+node_modules/
+app/dist/
+.vault/
+*.key
