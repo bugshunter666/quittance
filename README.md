@@ -22,23 +22,36 @@ the invoice was worth.
 
 ## Status, as of 17 December 2026
 
-What is live and checkable right now:
+Everything below was run against BNB Smart Chain testnet and read back from it.
+Nothing here is a projection.
 
-- The contract is deployed on BNB Smart Chain testnet at
-  `0x2Ed0eFA391F1fb39388C2248c0A4253cE68cFB53`
-  (deploy tx `0x88552955d0f4bbc7f18950f19bd3820077e779fdcc1e17fd860cc46ccf54fd30`).
-- Invoice #0 is open on it for an encrypted 1,500 cUSDC. The chain shows the
-  ciphertext handle `0x376f530f10217577f318a0bb441c814237c286a9750000000000000000610500`
-  and nothing else about the amount. Asking the relayer to decrypt it as an
-  address that is not a party is refused with "not entitled to decrypt".
-- The app is deployed and reads that contract: <https://quittance-bio.pages.dev/>
+Contract: `0x840A8cf1A8f73079dB098D81c61C4FFAA299DED7`
+(deploy tx `0x20ce3d3233d154772b7bfee3788e82bb191daccc397b9d1730fccffc868d71bc`)
 
-What is tested but not yet run on testnet: a payment, a published receipt and an
-auditor read. The 15 Foundry tests cover them on the FHE test harness, and
-`app/script/e2e.mjs` runs them for real, but testnet gas is rationed at
-0.0005 tBNB per hour from a public faucet, which the deployment and the first
-attempts consumed. This section will be replaced with the transaction hashes as
-soon as the run completes.
+Invoice #1, one full cycle:
+
+| Step | Transaction |
+| --- | --- |
+| open, amount encrypted in the client process | `0x23d8ae79551b7dcb0623e115c0087406be9d27c9d9f889456a26d01c4d1be4fc` |
+| client pays 150 of 400, encrypted | `0x327688b410c4b96903e8df592be009e14fa624a01cdff3301e6740542b856167` |
+| client pays the remaining 250, encrypted | `0x71d19a1a5a40031dfc4b2e519fe3d16ac671b2e46e52fec997d92659ea227aee` |
+| issuer publishes the receipt | `0x892bf7c437bd01ec0cc47576e30bd68f2d9b190d4cecde3c526de0871ba685f9` |
+| issuer names an auditor | `0xf85c5b72fa45c14299646a7867dd7751bdc18ec6131430a989bf4ea6b776420e` |
+
+What each party read back from those transactions:
+
+- issuer: invoiced 400, paid 400, still owed 0
+- client: still owed 0
+- anyone, from the published receipt: still owed 0
+- the named auditor: invoiced 400, received 400
+- a stranger asking for the amount: refused, "not entitled to decrypt"
+
+The amount ciphertext on chain is
+`0x021c4b7d51292901edcbaeb3a2d0325b71ee12bd800000000000000000610500`. Nothing
+in that string says 400, and the only addresses that can turn it into a number
+are the two parties and the auditor.
+
+Run it yourself: `app/script/verify.mjs` re-reads those values as each party.
 
 ## What happens, in order
 

@@ -64,6 +64,13 @@ contract QuittanceTest is TestFhevm {
         assertEq(decrypt(amount, address(q), "client"), DUE);
     }
 
+    function test_open_bothPartiesCanReadTheZeroReceivedBeforeAnyPayment() public {
+        uint256 id = _open(DUE);
+        (,, euint64 received) = q.invoiceHandles(id);
+        assertEq(decrypt(received, address(q), "issuer"), 0);
+        assertEq(decrypt(received, address(q), "client"), 0);
+    }
+
     function test_open_strangerCannotReadTheAmount() public {
         uint256 id = _open(DUE);
         (euint64 amount,,) = q.invoiceHandles(id);

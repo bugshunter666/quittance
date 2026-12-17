@@ -70,6 +70,10 @@ contract Quittance is ZamaBscConfig {
         FHE.allow(amount, msg.sender);
         FHE.allow(amount, client);
         FHE.allowThis(nothing);
+        // A fresh invoice has received nothing, and both parties are entitled to read that
+        // zero. Without these grants the first "reveal my numbers" fails on a new invoice.
+        FHE.allow(nothing, msg.sender);
+        FHE.allow(nothing, client);
 
         id = _invoices.length;
         Invoice storage inv = _invoices.push();

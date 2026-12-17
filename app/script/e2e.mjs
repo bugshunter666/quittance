@@ -129,9 +129,14 @@ async function main() {
   console.log(`    gas     ${formatUnits(await publicClient.getBalance({ address: issuer.address }), 18)} tBNB on the issuer`);
 
   step(1, "fund the client with gas and confidential USDC");
-  const gasHash = await issuerWallet.sendTransaction({ to: client.address, value: parseUnits(process.env.CLIENT_GAS ?? "0.0002", 18), account: issuer, chain });
-  await publicClient.waitForTransactionReceipt({ hash: gasHash });
-  tx("gas transfer", gasHash);
+  const clientGas = await publicClient.getBalance({ address: client.address });
+  if (clientGas < parseUnits("0.001", 18)) {
+    const gasHash = await issuerWallet.sendTransaction({ to: client.address, value: parseUnits(process.env.CLIENT_GAS ?? "0.002", 18), account: issuer, chain });
+    await publicClient.waitForTransactionReceipt({ hash: gasHash });
+    tx("gas transfer", gasHash);
+  } else {
+    console.log("    client already has gas");
+  }
   console.log(`    client gas: ${formatUnits(await publicClient.getBalance({ address: client.address }), 18)} tBNB`);
 
   const mintAmount = parseUnits("1000", 6);
@@ -148,7 +153,10 @@ async function main() {
   step(2, "the client gets cUSDC");
   const clientToken0 = clientSdk.createToken(TOKEN);
   const own = parseUnits(process.env.TRANSFER ?? "500", 6);
-  if ((process.env.FUND ?? "transfer") === "wrap") {
+  const clientAlready = await clientToken0.balanceOf(client.address).catch(() => 0n);
+  if (clientAlready >= parseUnits("400", 6)) {
+    console.log(`    client already holds ${usd(clientAlready)} cUSDC`);
+  } else if ((process.env.FUND ?? "transfer") === "wrap") {
     tx("mint test USDC", await send(clientWallet, UNDERLYING, ERC20_ABI, "mint", [client.address, own]));
     tx("approve wrapper", await send(clientWallet, UNDERLYING, ERC20_ABI, "approve", [TOKEN, own]));
     tx("wrap to cUSDC", await send(clientWallet, TOKEN, WRAPPER_ABI, "wrap", [client.address, own]));
