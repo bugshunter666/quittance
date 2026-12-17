@@ -1,8 +1,24 @@
 # Narration for the demo video
 
-The video at `docs/demo/quittance-demo.mp4` is silent: a screen recording of real
-output, with the numbers on screen. This is the script to read over it. Times match
-the cut.
+Recorded and muxed. The video at `docs/demo/quittance-demo.mp4` is 2:27.63 with the
+voiceover in it. Each clip starts exactly when its visual appears, and each visual
+holds for its clip plus 0.6s, so nothing is sped up.
+
+| Clip starts | On screen |
+| --- | --- |
+| 0:00.00 | title card, contract address |
+| 0:09.44 | the problem |
+| 0:27.00 | public vs encrypted, who can decrypt |
+| 0:53.24 | terminal, three lines |
+| 0:59.28 | terminal, six lines |
+| 1:09.36 | terminal, the whole run, auditor line visible |
+| 1:25.24 | how the payment stays secret |
+| 1:49.76 | the five hashes and the four readings |
+| 2:09.88 | the live app, first view |
+| 2:15.28 | the live app, second view |
+| 2:21.28 | close |
+
+The text below is the script as recorded.
 
 00:00  This is Quittance. An invoice whose amount is a ciphertext, and a receipt
        that proves it was paid, on BNB Smart Chain testnet.
