@@ -145,12 +145,16 @@ async function main() {
     console.log(`    issuer holds ${usd(await token.balanceOf(issuer.address))} cUSDC`);
   }
 
-  step(2, "the client brings its own funds: mint test USDC, wrap into cUSDC");
+  step(2, "the client gets cUSDC");
   const clientToken0 = clientSdk.createToken(TOKEN);
   const own = parseUnits(process.env.TRANSFER ?? "500", 6);
-  tx("mint test USDC", await send(clientWallet, UNDERLYING, ERC20_ABI, "mint", [client.address, own]));
-  tx("approve wrapper", await send(clientWallet, UNDERLYING, ERC20_ABI, "approve", [TOKEN, own]));
-  tx("wrap to cUSDC", await send(clientWallet, TOKEN, WRAPPER_ABI, "wrap", [client.address, own]));
+  if ((process.env.FUND ?? "transfer") === "wrap") {
+    tx("mint test USDC", await send(clientWallet, UNDERLYING, ERC20_ABI, "mint", [client.address, own]));
+    tx("approve wrapper", await send(clientWallet, UNDERLYING, ERC20_ABI, "approve", [TOKEN, own]));
+    tx("wrap to cUSDC", await send(clientWallet, TOKEN, WRAPPER_ABI, "wrap", [client.address, own]));
+  } else {
+    tx("confidential transfer", await token.confidentialTransfer(client.address, own));
+  }
   console.log(`    client holds ${usd(await clientToken0.balanceOf(client.address))} cUSDC`);
 
   step(3, "the client approves Quittance as an operator on cUSDC");
