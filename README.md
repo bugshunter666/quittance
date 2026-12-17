@@ -6,7 +6,7 @@ without publishing what it was for.
 Built for the Zama track of the BNB Chain Privacy Hackathon, on BNB Smart Chain
 testnet, in cUSDC.
 
-App: <https://ahmedayman-bounty.github.io/quittance/>
+App: <https://bugshunter666.github.io/quittance/>
 
 ## Why
 
@@ -50,7 +50,7 @@ FHE and stores the results as ciphertexts.
 ## Run the contracts
 
 ```
-git clone https://github.com/ahmedayman-bounty/quittance
+git clone https://github.com/bugshunter666/quittance
 cd quittance
 forge install foundry-rs/forge-std@v1.11.0
 forge install confidential-token-association/encrypted-types@v0.4.0
