@@ -44,8 +44,8 @@ The token needs transient ACL access to compute on a ciphertext the invoice prod
 
 Zero is a canonical handle, so a zero that was granted to someone is readable as zero later. It carries no information, but it surprised me.
 
-7/ 15 Foundry tests on the in-memory FHE stack, no network and no keys needed. The contract is about 200 lines. Not audited, testnet only.
+7/ 16 Foundry tests on the in-memory FHE stack, no network and no keys needed. The contract is 202 lines. Not audited, testnet only.
 
-Three minutes of it running: https://quittance-bio.pages.dev/demo/quittance-demo.mp4
+Two and a half minutes of it running: https://quittance-bio.pages.dev/demo/quittance-demo.mp4
 
 Built for the BNB Chain Privacy Hackathon, Zama track. @zama @BNBCHAIN #ZamaDeveloperProgram
