@@ -1,0 +1,9 @@
+invoice #1 on 0x840A8cf1A8f73079dB098D81c61C4FFAA299DED7
+  memo INV-2027-001, due 2026-12-31, payments 2, receipt published true
+  issuer 0x8a30ff4Bd2024b2e1B00595D6904358B78760899
+  client 0xbB57136aBd523BEFc7FADf2b7329c3A00DDd18C9
+  amount ciphertext 0x021c4b7d51292901edcbaeb3a2d0325b71ee12bd800000000000000000610500
+  issuer reads: invoiced 400, paid 400, still owed 0
+  client reads: still owed 0
+  anyone reads the published receipt: still owed 0
+  auditor reads: invoiced 400, received 400

@@ -7,6 +7,7 @@ Built for the Zama track of the BNB Chain Privacy Hackathon, on BNB Smart Chain
 testnet, in cUSDC.
 
 App: <https://quittance-bio.pages.dev/>
+Demo, two minutes, the real flow: <https://quittance-bio.pages.dev/demo/quittance-demo.mp4>
 
 ## Why
 

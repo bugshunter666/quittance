@@ -1,6 +1,6 @@
 # X thread for Quittance
 
-Copy-paste ready. Live links: app https://quittance-bio.pages.dev/ , code https://github.com/bugshunter666/quittance . Replace [VIDEO] once the demo is cut.
+Copy-paste ready. Live links: app https://quittance-bio.pages.dev/ , code https://github.com/bugshunter666/quittance . Replace https://quittance-bio.pages.dev/demo/quittance-demo.mp4 once the demo is cut.
 Post from the account that will carry the entry, tag @zama and @BNBCHAIN, use #ZamaDeveloperProgram.
 
 ---
@@ -46,6 +46,6 @@ Zero is a canonical handle, so a zero that was granted to someone is readable as
 
 7/ 15 Foundry tests on the in-memory FHE stack, no network and no keys needed. The contract is about 200 lines. Not audited, testnet only.
 
-Three minutes of it running: [VIDEO]
+Three minutes of it running: https://quittance-bio.pages.dev/demo/quittance-demo.mp4
 
 Built for the BNB Chain Privacy Hackathon, Zama track. @zama @BNBCHAIN #ZamaDeveloperProgram
