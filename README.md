@@ -20,6 +20,26 @@ in confidential USDC, the invoice's numbers never leave ciphertext, and the
 issuer can publish a receipt that proves settlement while showing nobody what
 the invoice was worth.
 
+## Status, as of 17 December 2026
+
+What is live and checkable right now:
+
+- The contract is deployed on BNB Smart Chain testnet at
+  `0x2Ed0eFA391F1fb39388C2248c0A4253cE68cFB53`
+  (deploy tx `0x88552955d0f4bbc7f18950f19bd3820077e779fdcc1e17fd860cc46ccf54fd30`).
+- Invoice #0 is open on it for an encrypted 1,500 cUSDC. The chain shows the
+  ciphertext handle `0x376f530f10217577f318a0bb441c814237c286a9750000000000000000610500`
+  and nothing else about the amount. Asking the relayer to decrypt it as an
+  address that is not a party is refused with "not entitled to decrypt".
+- The app is deployed and reads that contract: <https://quittance-bio.pages.dev/>
+
+What is tested but not yet run on testnet: a payment, a published receipt and an
+auditor read. The 15 Foundry tests cover them on the FHE test harness, and
+`app/script/e2e.mjs` runs them for real, but testnet gas is rationed at
+0.0005 tBNB per hour from a public faucet, which the deployment and the first
+attempts consumed. This section will be replaced with the transaction hashes as
+soon as the run completes.
+
 ## What happens, in order
 
 1. The issuer opens an invoice: client address, due date and a reference in the

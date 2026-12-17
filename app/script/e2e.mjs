@@ -12,6 +12,21 @@
 import { readFileSync } from "node:fs";
 import { createPublicClient, createWalletClient, http, parseUnits, formatUnits, defineChain } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+// Keys live outside the repository, one file each, so a run that dies part way
+// can be resumed with the same parties instead of burning gas on new ones.
+function readOrCreateKey(name) {
+  const dir = join(homedir(), ".keys");
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const file = join(dir, `quittance-${name}.key`);
+  if (existsSync(file)) return readFileSync(file, "utf8").trim();
+  const key = generatePrivateKey();
+  writeFileSync(file, key, { mode: 0o600 });
+  return key;
+}
 import { createConfig } from "@zama-fhe/sdk/viem";
 import { ZamaSDK } from "@zama-fhe/sdk";
 import { node } from "@zama-fhe/sdk/node";
@@ -78,7 +93,10 @@ function sdkFor(account) {
 
 const usd = (v) => formatUnits(BigInt(v), 6);
 const step = (n, text) => console.log(`\n[${n}] ${text}`);
-const tx = (label, hash) => console.log(`    ${label}: ${hash}`);
+const tx = (label, result) => {
+  const hash = result?.hash ?? result?.transactionHash ?? (typeof result === "string" ? result : "sent");
+  console.log(`    ${label}: ${hash}`);
+};
 
 async function send(wallet, address, abi, functionName, args) {
   const hash = await wallet.writeContract({ address, abi, functionName, args, account: wallet.account, chain });
@@ -93,12 +111,12 @@ async function main() {
   const issuerWallet = createWalletClient({ account: issuer, chain, transport: http(RPC) });
   const issuerSdk = sdkFor(issuer);
 
-  const clientKey = generatePrivateKey();
+  const clientKey = readOrCreateKey("client");
   const client = privateKeyToAccount(clientKey);
   const clientWallet = createWalletClient({ account: client, chain, transport: http(RPC) });
   const clientSdk = sdkFor(client);
 
-  const auditorKey = generatePrivateKey();
+  const auditorKey = readOrCreateKey("auditor");
   const auditor = privateKeyToAccount(auditorKey);
   const auditorSdk = sdkFor(auditor);
 
@@ -111,7 +129,7 @@ async function main() {
   console.log(`    gas     ${formatUnits(await publicClient.getBalance({ address: issuer.address }), 18)} tBNB on the issuer`);
 
   step(1, "fund the client with gas and confidential USDC");
-  const gasHash = await issuerWallet.sendTransaction({ to: client.address, value: parseUnits(process.env.CLIENT_GAS ?? "0.00008", 18), account: issuer, chain });
+  const gasHash = await issuerWallet.sendTransaction({ to: client.address, value: parseUnits(process.env.CLIENT_GAS ?? "0.0002", 18), account: issuer, chain });
   await publicClient.waitForTransactionReceipt({ hash: gasHash });
   tx("gas transfer", gasHash);
   console.log(`    client gas: ${formatUnits(await publicClient.getBalance({ address: client.address }), 18)} tBNB`);
@@ -127,20 +145,23 @@ async function main() {
     console.log(`    issuer holds ${usd(await token.balanceOf(issuer.address))} cUSDC`);
   }
 
-  step(2, "move 400 cUSDC to the client, confidentially");
-  const move = await token.confidentialTransfer(client.address, parseUnits("400", 6));
-  tx("confidential transfer", move?.hash ?? move?.transactionHash ?? JSON.stringify(move).slice(0, 120));
-  console.log(`    client holds ${usd(await clientSdk.createToken(TOKEN).balanceOf(client.address))} cUSDC`);
+  step(2, "the client brings its own funds: mint test USDC, wrap into cUSDC");
+  const clientToken0 = clientSdk.createToken(TOKEN);
+  const own = parseUnits(process.env.TRANSFER ?? "500", 6);
+  tx("mint test USDC", await send(clientWallet, UNDERLYING, ERC20_ABI, "mint", [client.address, own]));
+  tx("approve wrapper", await send(clientWallet, UNDERLYING, ERC20_ABI, "approve", [TOKEN, own]));
+  tx("wrap to cUSDC", await send(clientWallet, TOKEN, WRAPPER_ABI, "wrap", [client.address, own]));
+  console.log(`    client holds ${usd(await clientToken0.balanceOf(client.address))} cUSDC`);
 
   step(3, "the client approves Quittance as an operator on cUSDC");
   const clientToken = clientSdk.createToken(TOKEN);
   const op = await clientToken.setOperator(QUITTANCE, Math.floor(Date.now() / 1000) + 7 * 86400);
-  tx("setOperator", op?.hash ?? op?.transactionHash ?? JSON.stringify(op).slice(0, 120));
+  tx("setOperator", op);
 
-  step(4, "the issuer opens an invoice for 1,500 cUSDC, amount encrypted in this process");
+  step(4, `the issuer opens an invoice for ${process.env.INVOICE ?? "400"} cUSDC, amount encrypted in this process`);
   const due = BigInt(Math.floor(Date.now() / 1000) + 14 * 86400);
   const enc = await issuerSdk.encrypt({
-    values: [{ value: parseUnits("1500", 6), type: "euint64" }],
+    values: [{ value: parseUnits(process.env.INVOICE ?? "400", 6), type: "euint64" }],
     contractAddress: QUITTANCE,
     userAddress: issuer.address,
   });
@@ -163,9 +184,9 @@ async function main() {
     console.log(`    a stranger asking for the amount is refused: ${String(e.message).slice(0, 90)}`);
   }
 
-  step(6, "the client pays 600 of 1,500, encrypted");
+  step(6, "the client pays part of it, encrypted");
   const payEnc = await clientSdk.encrypt({
-    values: [{ value: parseUnits("600", 6), type: "euint64" }],
+    values: [{ value: parseUnits(process.env.PAY1 ?? "150", 6), type: "euint64" }],
     contractAddress: QUITTANCE,
     userAddress: client.address,
   });
@@ -182,7 +203,7 @@ async function main() {
 
   step(8, "the client pays the rest, then the issuer publishes the receipt");
   const payEnc2 = await clientSdk.encrypt({
-    values: [{ value: parseUnits("900", 6), type: "euint64" }],
+    values: [{ value: parseUnits(process.env.PAY2 ?? "250", 6), type: "euint64" }],
     contractAddress: QUITTANCE,
     userAddress: client.address,
   });
