@@ -80,14 +80,14 @@ npm run dev          # or: npm run build, which writes the site into ../docs
 
 ## Run the whole flow from a terminal
 
-`script/e2e.mjs` performs the flow end to end against the deployed contract with
+`app/script/e2e.mjs` performs the flow end to end against the deployed contract with
 real transactions: it funds a second key, opens an invoice, pays part of it,
 reveals the numbers to each party, publishes the receipt, and reads it back by
 public decryption. It prints every transaction hash and every measured number,
 and it is the recording the demo video is cut from.
 
 ```
-KEY_FILE=~/.deployer.key node script/e2e.mjs
+cd app && KEY_FILE=~/.deployer.key node script/e2e.mjs
 ```
 
 ## Tests

@@ -1,4 +1,4 @@
-import { createPublicClient, createWalletClient, custom, defineChain, formatUnits, parseUnits, type Address, type Hex } from "viem";
+import { createPublicClient, createWalletClient, custom, defineChain, formatUnits, http, parseUnits, type Address, type Hex } from "viem";
 import { createConfig } from "@zama-fhe/sdk/viem";
 import { ZamaSDK } from "@zama-fhe/sdk";
 import { web } from "@zama-fhe/sdk/web";
@@ -29,8 +29,12 @@ const chain = defineChain({
 let deployment: Deployment;
 let quittance: Address;
 
-const publicClient: any = createPublicClient({ chain, transport: custom((window as any).ethereum) });
-const walletClient: any = createWalletClient({ chain, transport: custom((window as any).ethereum) });
+// With an injected wallet the reads go through it; without one the page still reads the
+// chain over a public RPC, so a visitor without a wallet can see what is public.
+const injected = (window as any).ethereum;
+const readTransport = injected ? custom(injected) : http("https://bsc-testnet-rpc.publicnode.com");
+const publicClient: any = createPublicClient({ chain, transport: readTransport });
+const walletClient: any = injected ? createWalletClient({ chain, transport: custom(injected) }) : null;
 
 let account: Address | null = null;
 let sdk: ZamaSDK | null = null;
@@ -456,6 +460,7 @@ async function boot() {
   $("connect").addEventListener("click", () => void connect());
   $("faucet").addEventListener("click", () => void getTestFunds());
   $("open-form").addEventListener("submit", (e) => void openInvoice(e));
+  if (quittance) await loadInvoices();
   ($("due") as HTMLInputElement).value = new Date(Date.now() + 30 * 86400 * 1000).toISOString().slice(0, 10);
 
   const eth = (window as any).ethereum;

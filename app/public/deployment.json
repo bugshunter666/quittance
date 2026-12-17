@@ -1,6 +1,6 @@
 {
   "chainId": 97,
-  "quittance": null,
+  "quittance": "0x2Ed0eFA391F1fb39388C2248c0A4253cE68cFB53",
   "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
   "underlying": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
   "explorer": "https://testnet.bscscan.com"

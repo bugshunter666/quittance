@@ -19,7 +19,7 @@ import { bscTestnet } from "@zama-fhe/sdk/chains";
 
 const RPC = process.env.RPC ?? "https://bsc-testnet-rpc.publicnode.com";
 const KEY_FILE = process.env.KEY_FILE;
-const DEPLOYMENT = JSON.parse(readFileSync(new URL("../app/public/deployment.json", import.meta.url)));
+const DEPLOYMENT = JSON.parse(readFileSync(new URL("../public/deployment.json", import.meta.url)));
 const QUITTANCE = process.env.QUITTANCE ?? DEPLOYMENT.quittance;
 const TOKEN = DEPLOYMENT.token;
 const UNDERLYING = DEPLOYMENT.underlying;
@@ -111,28 +111,31 @@ async function main() {
   console.log(`    gas     ${formatUnits(await publicClient.getBalance({ address: issuer.address }), 18)} tBNB on the issuer`);
 
   step(1, "fund the client with gas and confidential USDC");
-  tx("gas transfer", await send(issuerWallet, client.address, [{ type: "function", name: "transfer", stateMutability: "payable", inputs: [{ name: "to", type: "address" }], outputs: [{ type: "bool" }] }], "transfer", [client.address]).catch(async () => {
-    // plain value transfer, no ABI needed
-    const hash = await issuerWallet.sendTransaction({ to: client.address, value: parseUnits("0.01", 18), account: issuer, chain });
-    await publicClient.waitForTransactionReceipt({ hash });
-    return hash;
-  }));
+  const gasHash = await issuerWallet.sendTransaction({ to: client.address, value: parseUnits(process.env.CLIENT_GAS ?? "0.00008", 18), account: issuer, chain });
+  await publicClient.waitForTransactionReceipt({ hash: gasHash });
+  tx("gas transfer", gasHash);
+  console.log(`    client gas: ${formatUnits(await publicClient.getBalance({ address: client.address }), 18)} tBNB`);
 
   const mintAmount = parseUnits("1000", 6);
-  tx("mint test USDC", await send(issuerWallet, UNDERLYING, ERC20_ABI, "mint", [issuer.address, mintAmount]));
-  tx("approve wrapper", await send(issuerWallet, UNDERLYING, ERC20_ABI, "approve", [TOKEN, mintAmount]));
-  tx("wrap to cUSDC", await send(issuerWallet, TOKEN, WRAPPER_ABI, "wrap", [issuer.address, mintAmount]));
-  console.log(`    issuer holds ${usd(await token.balanceOf(issuer.address))} cUSDC`);
+  const issuerBalance = await token.balanceOf(issuer.address);
+  if (issuerBalance >= parseUnits("400", 6)) {
+    console.log(`    issuer already holds ${usd(issuerBalance)} cUSDC, skipping mint and wrap`);
+  } else {
+    tx("mint test USDC", await send(issuerWallet, UNDERLYING, ERC20_ABI, "mint", [issuer.address, mintAmount]));
+    tx("approve wrapper", await send(issuerWallet, UNDERLYING, ERC20_ABI, "approve", [TOKEN, mintAmount]));
+    tx("wrap to cUSDC", await send(issuerWallet, TOKEN, WRAPPER_ABI, "wrap", [issuer.address, mintAmount]));
+    console.log(`    issuer holds ${usd(await token.balanceOf(issuer.address))} cUSDC`);
+  }
 
   step(2, "move 400 cUSDC to the client, confidentially");
   const move = await token.confidentialTransfer(client.address, parseUnits("400", 6));
-  tx("confidential transfer", move.hash ?? move);
+  tx("confidential transfer", move?.hash ?? move?.transactionHash ?? JSON.stringify(move).slice(0, 120));
   console.log(`    client holds ${usd(await clientSdk.createToken(TOKEN).balanceOf(client.address))} cUSDC`);
 
   step(3, "the client approves Quittance as an operator on cUSDC");
   const clientToken = clientSdk.createToken(TOKEN);
   const op = await clientToken.setOperator(QUITTANCE, Math.floor(Date.now() / 1000) + 7 * 86400);
-  tx("setOperator", op.hash ?? op);
+  tx("setOperator", op?.hash ?? op?.transactionHash ?? JSON.stringify(op).slice(0, 120));
 
   step(4, "the issuer opens an invoice for 1,500 cUSDC, amount encrypted in this process");
   const due = BigInt(Math.floor(Date.now() / 1000) + 14 * 86400);
