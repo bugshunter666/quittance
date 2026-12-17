@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quittance: invoices that prove payment without publishing the price</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d0f12; --panel:#14181e; --line:#232833; --ink:#d7dae0; --dim:#8b95a4; --accent:#7fb3ff; --good:#5fbf8f; --warn:#e0b263; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--bg); color:var(--ink); }
+  main { max-width: 880px; margin: 0 auto; padding: 40px 20px 96px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.5px; }
+  h2 { font-size: 15px; margin: 0 0 12px; color:#9fb3c8; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+  p { margin: 0 0 12px; }
+  .lede { color: var(--dim); margin-bottom: 22px; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:24px; }
+  .bar .spacer { flex:1; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin-bottom:20px; }
+  button { font: inherit; color: var(--ink); background:#1d2430; border:1px solid #2c3442; border-radius:6px; padding:7px 12px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:#3d4859; background:#222b38; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.primary { background:#1f3a5c; border-color:#2f5580; }
+  input { font: inherit; color:var(--ink); background:#0f1319; border:1px solid #2c3442; border-radius:6px; padding:7px 9px; width:100%; }
+  label { display:block; font-size:12px; color:var(--dim); margin:10px 0 4px; text-transform:uppercase; letter-spacing:.04em; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .mono { font-variant-numeric: tabular-nums; }
+  .dim { color: var(--dim); }
+  .good { color: var(--good); }
+  .warn { color: var(--warn); }
+  .inv { border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; background:var(--panel); }
+  .inv h3 { font-size:15px; margin:0 0 8px; font-weight:600; }
+  .kv { display:grid; grid-template-columns: 150px 1fr; gap:2px 12px; font-size:13px; margin-bottom:10px; }
+  .kv div:nth-child(odd) { color:var(--dim); }
+  .secret { border-left:2px solid #2f5580; padding:8px 12px; margin:10px 0; background:#101722; border-radius:0 6px 6px 0; }
+  .status { font-size:12px; color:var(--dim); min-height:16px; margin-top:8px; }
+  .status.err { color:#e08b8b; }
+  code { background:#0f1319; border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:12px; }
+  a { color: var(--accent); }
+  footer { margin-top:40px; color:#6b7482; font-size:12px; }
+  ul { margin:6px 0 0; padding-left:18px; }
+  li { margin-bottom:4px; }
+</style>
+  <script type="module" crossorigin src="./assets/index-CWLjF_Nd.js"></script>
+</head>
+<body>
+<main>
+  <h1>Quittance</h1>
+  <p class="lede">An invoice whose amount is a ciphertext, and a receipt that proves it was paid without publishing what it was for.</p>
+
+  <div class="bar">
+    <button id="connect" class="primary">Connect wallet</button>
+    <span id="account" class="dim">not connected</span>
+    <span class="spacer"></span>
+    <span id="balance" class="dim mono"></span>
+  </div>
+
+  <div id="notice" class="card" hidden></div>
+
+  <section class="card">
+    <h2>1. Test funds</h2>
+    <p class="dim">Quittance bills in cUSDC, the confidential wrapper of test USDC on BNB Smart Chain testnet. This mints test USDC, approves the wrapper and wraps it, in three clicks of gas.</p>
+    <div class="row">
+      <button id="faucet">Get 1,000 test cUSDC</button>
+      <span id="faucet-status" class="status"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Open an invoice</h2>
+    <form id="open-form">
+      <div class="grid">
+        <div>
+          <label for="client">Client address</label>
+          <input id="client" placeholder="0x..." autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="amount">Amount, cUSDC</label>
+          <input id="amount" placeholder="1500" inputmode="decimal" autocomplete="off">
+        </div>
+        <div>
+          <label for="due">Due date</label>
+          <input id="due" type="date">
+        </div>
+        <div>
+          <label for="memo">Reference (public)</label>
+          <input id="memo" placeholder="INV-001" autocomplete="off">
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button type="submit" class="primary">Encrypt and open</button>
+        <span id="open-status" class="status"></span>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h2>3. Invoices</h2>
+    <div id="invoices"><p class="dim">Connect a wallet to load invoices.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>What is public, and what is not</h2>
+    <ul class="dim">
+      <li>Public: the two addresses, the reference, the due date, how many payments landed, and whether the issuer published the receipt.</li>
+      <li>Encrypted: the amount, what is still owed, and what has been paid. The contract computes with them and never decrypts them.</li>
+      <li>Who can read them: the issuer, the client, and an auditor the issuer names. Everyone else holds a ciphertext handle and no permission.</li>
+      <li>A published receipt is the issuer making what is still owed publicly decryptable. On a paid invoice that reads zero, which proves settlement and reveals no amount.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span id="contract-line">Contract not configured yet.</span> · MIT ·
+    Built for the BNB Chain Privacy Hackathon, Zama track.
+  </footer>
+</main>
+</body>
+</html>
