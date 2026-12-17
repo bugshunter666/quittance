@@ -17,9 +17,11 @@ duration 14
 file '/workspace/quittance/report/frames/f008.png'
 duration 14
 file '/workspace/quittance/report/frames/f009.png'
-duration 9
+duration 14
 file '/workspace/quittance/report/frames/f010.png'
+duration 9
+file '/workspace/quittance/report/frames/f011.png'
 duration 10
-file '/workspace/quittance/report/frames/f011.png'
+file '/workspace/quittance/report/frames/f012.png'
 duration 8
-file '/workspace/quittance/report/frames/f011.png'
+file '/workspace/quittance/report/frames/f012.png'

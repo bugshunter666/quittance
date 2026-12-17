@@ -71,8 +71,15 @@ for (let i = 2; i <= terminalLines.length; i += 2) {
     <div class="term">${shown.map((l) => `<div>${l.replace(/</g, "&lt;")}</div>`).join("")}</div>
     <div class="cap">node script/verify.mjs · every number below was read from the chain, not typed</div>
   </div>`;
-  add(html, i === terminalLines.length ? 14 : 6);
+  add(html, 6);
 }
+
+// The whole output on one screen, including the auditor's reading.
+add(`<div class="pad">
+  <h2>One invoice, read back from BSC testnet</h2>
+  <div class="term">${terminalLines.map((l) => `<div>${l.replace(/</g, "&lt;")}</div>`).join("")}</div>
+  <div class="cap">node script/verify.mjs · every number above was read from the chain, not typed</div>
+</div>`, 14);
 
 add(`<div class="pad">
   <h2>How the payment stays secret</h2>
