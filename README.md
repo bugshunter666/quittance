@@ -6,7 +6,7 @@ without publishing what it was for.
 Built for the Zama track of the BNB Chain Privacy Hackathon, on BNB Smart Chain
 testnet, in cUSDC.
 
-App: <https://bugshunter666.github.io/quittance/>
+App: <https://quittance-bio.pages.dev/>
 
 ## Why
 

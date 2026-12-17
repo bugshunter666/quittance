@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1100, height: 1400 }, deviceScaleFactor: 2 });
+page.on("console", (m) => { if (m.type() === "error") console.log("console error:", m.text().slice(0, 200)); });
+await page.goto("http://127.0.0.1:8099/", { waitUntil: "networkidle" });
+await page.waitForTimeout(1200);
+await page.screenshot({ path: "/downloads/quittance-home.png", fullPage: true });
+console.log("title:", await page.title());
+console.log("h1:", await page.locator("h1").innerText());
+console.log("footer:", await page.locator("#contract-line").innerText());
+console.log("invoices:", (await page.locator("#invoices").innerText()).slice(0, 160));
+await browser.close();

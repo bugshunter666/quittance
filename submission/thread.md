@@ -1,6 +1,6 @@
 # X thread for Quittance
 
-Copy-paste ready. Replace [APP], [REPO] and [VIDEO] with the live links before posting.
+Copy-paste ready. Live links: app https://quittance-bio.pages.dev/ , code https://github.com/bugshunter666/quittance . Replace [VIDEO] once the demo is cut.
 Post from the account that will carry the entry, tag @zama and @BNBCHAIN, use #ZamaDeveloperProgram.
 
 ---
@@ -9,7 +9,7 @@ Post from the account that will carry the entry, tag @zama and @BNBCHAIN, use #Z
 
 Quittance: invoices in confidential USDC, where the amount is a ciphertext and the receipt is public.
 
-[APP]
+https://quittance-bio.pages.dev/
 
 2/ A payment, step by step:
 - the client encrypts the amount in their browser
@@ -32,7 +32,7 @@ Every payment re-grants the new ciphertexts, so the auditor sees live numbers. E
 
 5/ Built on the Zama Protocol on BNB Smart Chain testnet, billed in cUSDC, the confidential wrapper of test USDC. Contract and app are open source.
 
-Code: [REPO]
+Code: https://github.com/bugshunter666/quittance
 
 Try it: connect a wallet on chain 97, press "Get 1,000 test cUSDC", open an invoice, pay it. Every number stays sealed to the two parties.
 
